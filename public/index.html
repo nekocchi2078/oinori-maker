@@ -131,22 +131,22 @@ footer{color:#fff;text-align:center;font-size:13px;padding:0 16px 14px}
 <footer>登場する人物と会社は架空です。</footer>
 
 <script type="module">
-import {PEOPLE,TIMEOUT_REASON,ENDINGS,endingOf,encode} from "/game-data.js";
+import {PEOPLE,TIMEOUT,TIMEOUT_REASON,ENDINGS,numberOf,endingOf,encode} from "/game-data.js";
 const BOSS=['早く。あと300人います。','履歴書は読まなくていい。','終電まで、あと5分です。'];
 const LIMIT=5000,SHOW=1500;
 const $=i=>document.getElementById(i);
 const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
 const show=id=>{for(const i of['start','play','wait','end'])$(i).hidden=i!==id};
-let team,n,t0,total,missed,reasons,busy,text,url,code,file;
+let team,n,t0,total,reasons,busy,text,url,code,file;
 
-const begin=()=>{team=PEOPLE.map(a=>Math.floor(Math.random()*a.length));n=0;total=0;missed=0;reasons=[];show('play');next()};
+const begin=()=>{team=PEOPLE.map(a=>Math.floor(Math.random()*a.length));n=0;total=0;reasons=[];show('play');next()};
 const next=()=>{
   const [name,good]=PEOPLE[n][team[n]];
   $('count').textContent=`${n+1} / 3人目`;
   $('name').textContent=name;
   $('boss').textContent=`部長「${BOSS[n]}」`;
   $('result').hidden=true;
-  $('list').replaceChildren(...shuffle(good.map((v,w)=>[...v,w])).map(([g,why,w])=>{
+  $('list').replaceChildren(...shuffle(good.map(([g,why],i)=>[g,why,numberOf(i)])).slice(0,3).map(([g,why,w])=>{
     const b=document.createElement('button');
     b.textContent=g;b.onclick=()=>reject(g,why,w,b);return b;
   }));
@@ -156,7 +156,7 @@ const tick=()=>{
   if(busy)return;
   const left=1-(performance.now()-t0)/LIMIT;
   $('time').style.transform=`scaleX(${Math.max(0,left)})`;
-  if(left<=0){missed++;reject('時間切れ。部長が代わりに',TIMEOUT_REASON,3)}else requestAnimationFrame(tick);
+  if(left<=0){reject('時間切れ。部長が代わりに',TIMEOUT_REASON,TIMEOUT)}else requestAnimationFrame(tick);
 };
 const reject=(g,why,w,b)=>{
   if(busy)return;
@@ -168,11 +168,15 @@ const reject=(g,why,w,b)=>{
   },b?160:0);
 };
 const finish=()=>{
-  const time=Math.round(total/100),s=(time/10).toFixed(1),key=endingOf(missed,time);
+  const time=Math.round(total/100),s=(time/10).toFixed(1);
+  const picks=reasons.map(([,,w],i)=>[team[i],w]),key=endingOf(picks,time);
   const {mark,head}=ENDINGS[key];
   const extra={
     boss:'一度も働きませんでしたね。弊社の役員と、まったく同じです。',
-    late:'迷っている間に、私が「なんとなく」で落としておきました。',
+    late:'迷っている間に、私が落としておきました。部長に仕事をさせたのは、あなたが初めてです。',
+    ai:`${s}秒で3人。採用AIより速いので、AIを解約しました。`,
+    whistle:`${s}秒で3人。落とした理由が、全部弊社の問題でした。`,
+    sontaku:`${s}秒で忖度完了。上司に都合の悪い人を、よく見抜きました。次の部長はあなたです。私はどうなりますか。`,
     fast:`${s}秒で3人。履歴書、読んでいませんね。弊社にぴったりです。入社日は今日、退社時刻は未定です。`,
     slow:`${s}秒かけて長所をちゃんと読み、そのうえで全員落としましたね。`
   }[key];
@@ -181,7 +185,7 @@ const finish=()=>{
     const l=document.createElement('li'),b=document.createElement('b');
     l.textContent=who;b.textContent=why;l.append(b);return l;
   }));
-  code=encode(reasons.map(([,,w],i)=>[team[i],w]),time);
+  code=encode(picks,time);
   url=`${location.origin}/r/${code}`;
   text=`ブラック企業の人事として3人落としたら、私の合否は…\n\n【${mark}】${head}\n\n私が落とした理由\n${reasons.map(r=>'・'+r[1]).join('\n')}\n\n#お祈りメーカー`;
   $('x').href='https://x.com/intent/post?text='+encodeURIComponent(`${text}\n${url}`);

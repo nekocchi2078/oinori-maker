@@ -4,7 +4,7 @@ import { chromium } from '@playwright/test';
 import { PNG } from 'pngjs';
 import { crc32, deflateRawSync, constants } from 'node:zlib';
 import { rmSync, writeFileSync } from 'node:fs';
-import { PEOPLE, TIMEOUT_REASON, FAST_LIMIT, MAX_TIME, ENDINGS } from '../public/game-data.js';
+import { PEOPLE, TIMEOUT_REASON, FAST_LIMIT, AI_LIMIT, MAX_TIME, ENDINGS, TIMEOUT, numberOf } from '../public/game-data.js';
 
 const W = 1200, root = new URL('../', import.meta.url);
 const ramp = (a, b, n) => Array.from({ length: n }, (_, i) => a.map((v, k) => Math.round(v + (b[k] - v) * i / (n - 1))));
@@ -35,14 +35,19 @@ for (const [key, { mark, head }] of Object.entries(ENDINGS)) strips[`top-${key}`
   <div style="position:absolute;inset:56px 60px 0;background:#fff;border-radius:10px 10px 0 0">${stamp(mark)}
   <div style="position:absolute;left:310px;right:10px;top:84px;font-size:28px;color:#566069">部長が決めた、あなたの合否</div>
   <div style="position:absolute;left:308px;top:130px;font-size:74px;line-height:1.3;white-space:nowrap">${head}</div></div>` };
-for (let t = 0; t <= MAX_TIME; t++) strips[`time-${t}`] = line(t < FAST_LIMIT
+for (let t = 0; t <= MAX_TIME; t++) strips[`time-${t}`] = line(t <= AI_LIMIT ? `${sec(t)}秒で3人。採用AIより速いので、AIを解約しました。`
+  : t < FAST_LIMIT
   ? `${sec(t)}秒で3人。履歴書、読んでいませんね。`
   : `${sec(t)}秒かけて長所を読み、そのうえで全員落としました。`);
-strips['line-late'] = line('迷っている間に、部長が「なんとなく」で落としました。');
+strips['line-late'] = line('部長に仕事をさせたのは、あなたが初めてです。');
+for (let t = AI_LIMIT + 1; t <= MAX_TIME; t++) {
+  strips[`whistle-${t}`] = line(`${sec(t)}秒で3人。落とした理由が、全部弊社の問題でした。`);
+  strips[`sontaku-${t}`] = line(`${sec(t)}秒で忖度完了。次の部長はあなたです。私はどうなりますか。`);
+}
 strips['line-boss'] = line('一度も働きませんでした。弊社の役員と、まったく同じです。');
 PEOPLE.forEach((tier, i) => tier.forEach(([name, good], p) => {
-  good.forEach(([, why], w) => { strips[`row-${i}-${p}-${w}`] = row(name, why); });
-  strips[`row-${i}-${p}-3`] = row(name, TIMEOUT_REASON);
+  good.forEach(([, why], w) => { strips[`row-${i}-${p}-${numberOf(w)}`] = row(name, why); });
+  strips[`row-${i}-${p}-${TIMEOUT}`] = row(name, TIMEOUT_REASON);
 }));
 strips.end = sheet(54, ''); // 下端はXがタイトルを重ねるので空けておく
 
