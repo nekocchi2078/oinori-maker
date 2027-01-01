@@ -1,0 +1,18 @@
+{
+  "name": "oinori-maker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "test": "playwright test",
+    "deploy": "wrangler deploy",
+    "parts": "node scripts/make-parts.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/biz-udpgothic": "^6.0.1",
+    "@fontsource/shippori-mincho-b1": "^6.0.1",
+    "@playwright/test": "^1.66.1",
+    "pngjs": "^7.0.0",
+    "wrangler": "^4.177.0"
+  }
+}

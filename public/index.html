@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>お祈りメーカー</title>
+<meta name="description" content="優秀すぎる応募者を、理不尽な理由で落とせ。15秒で終わる一発ネタゲーム。最後に、あなたの合否が出ます。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="お祈りメーカー">
+<meta property="og:description" content="この優秀な人を、落とせ。15秒で終わる一発ネタゲーム。">
+<meta property="og:url" content="https://oinori-maker.com/">
+<meta property="og:image" content="https://oinori-maker.com/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1f4a63">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23cf2418'/%3E%3Cpath d='M10 10l12 12M22 10L10 22' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Shippori+Mincho+B1:wght@800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#1f4a63,#0c1d28);--paper:light-dark(#fff,#16262f);--ink:light-dark(#17222b,#eef2f3);--sub:light-dark(#566069,#a9b5bb);--line:light-dark(#cdd3d6,#3a4b55);--hover:light-dark(#fff1ee,#3a2422);--red:light-dark(#cf2418,#ff6a5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+button,.btn{font:inherit;color:inherit;cursor:pointer;min-height:48px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.main{background:#cf2418;color:#fff;border:0;border-radius:4px;padding:14px 20px;font-weight:700;font-size:18px;width:100%}
+.main:active{translate:0 2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{color:#fff;display:flex;justify-content:space-between;gap:12px;padding:12px max(16px,calc(50vw - 260px));font-size:14px}
+main{flex:1;display:grid;place-items:center;padding:8px 16px 24px}
+.sheet{position:relative;width:100%;max-width:520px;background:var(--paper);border-radius:6px;padding:28px 24px;box-shadow:0 10px 0 #0003;overflow:hidden}
+.hanko{width:150px;height:150px;border:6px double var(--red);border-radius:50%;color:var(--red);display:grid;place-items:center;font:800 40px/1 "Shippori Mincho B1","Hiragino Mincho ProN",serif;rotate:-14deg;white-space:nowrap}
+#start{width:100%;max-width:520px;color:#fff;text-align:center}
+h1{font-size:clamp(34px,10.6vw,52px);line-height:1.15;margin:0 0 20px}
+.cv{position:relative;background:var(--paper);color:var(--ink);border-radius:3px;padding:20px;max-width:330px;margin:0 auto;rotate:-2deg;text-align:left;box-shadow:0 8px 0 #0003;display:grid;grid-template-columns:72px 1fr;gap:4px 16px;align-items:center}
+.cv svg{width:72px;height:92px;grid-row:span 2;border:1px solid var(--line)}
+.cv small{color:var(--sub);font-size:14px;align-self:end}
+.cv b{font-size:24px;line-height:1.2;align-self:start}
+.cv div{grid-column:span 2;font-size:20px;font-weight:700;border-top:1px solid var(--line);padding-top:12px;margin-top:10px}
+.cv .hanko{position:absolute;inset:-22px -8px auto auto;margin:0;background:none;width:140px;height:140px;font-size:38px;animation:don .28s cubic-bezier(.2,1.5,.5,1) both}
+#foot{height:214px;display:grid;place-items:center}
+#go{width:172px;height:172px;border-radius:50%;border:0;background:#cf2418;color:#fff;font:800 48px/1 "Shippori Mincho B1","Hiragino Mincho ProN",serif;box-shadow:inset 0 0 0 7px #cf2418,inset 0 0 0 10px #fff,0 14px 0 #86130b,0 22px 0 #0003;animation:push 1.1s ease-in-out infinite}
+#go:active{translate:0 12px;box-shadow:inset 0 0 0 7px #cf2418,inset 0 0 0 10px #fff,0 2px 0 #86130b}
+@keyframes push{50%{scale:1.06}}
+#order{background:var(--paper);color:var(--ink);border:0;border-radius:4px 18px 18px 18px;padding:16px 20px;font-size:20px;font-weight:700;line-height:1.5;text-align:left;animation:in .25s .5s both}
+#order small{display:block;color:var(--red);font-size:14px}
+</style>
+<header><span>お祈りメーカー</span><span id="count"></span></header>
+<main>
+<section id="start">
+  <h1 id="lead">この優秀な人を、<br>落とせ。</h1>
+  <div class="cv">
+    <svg viewBox="0 0 72 92" aria-hidden="true"><path fill="#b9d3e0" d="M0 0h72v92H0z"/><path fill="#26343d" d="M8 92c0-20 12-28 28-28s28 8 28 28z"/><path fill="#fff" d="m27 65 9 14 9-14z"/><path fill="#cf2418" d="m33 72 3-3 3 3 2 20H31z"/><path fill="#f0c9a6" d="M29 52h14v14l-7 6-7-6z"/><ellipse cx="36" cy="38" rx="15" ry="18" fill="#f0c9a6"/><path fill="#26343d" d="M20 36c-2-16 6-22 16-22s18 6 16 22c-3-8-8-11-16-11s-13 3-16 11z"/></svg>
+    <small>応募者</small><b>完璧 太郎</b>
+    <div>御社が第一志望です！</div>
+    <span class="hanko" id="first" hidden>不採用</span>
+  </div>
+  <div id="foot">
+    <button id="go">不採用</button>
+    <button id="order" hidden><small>部長</small>いい落とし方だ。<br>あと3人落としたら、君の合否を出す。</button>
+  </div>
+</section>
+
+<style>
+.bar{position:absolute;inset:0 0 auto;height:8px;background:var(--line)}
+#time{height:100%;background:#cf2418;transform-origin:left}
+#play{min-height:440px}
+#play h2{font-size:32px;line-height:1.2;margin:2px 0 18px}
+#boss{margin:20px 0 0;font-weight:700;color:var(--red)}
+#play small{font-size:14px;color:var(--sub)}
+#list{display:grid;gap:10px;margin-top:8px}
+#list button{text-align:left;background:none;border:1.5px solid var(--line);border-radius:4px;padding:16px;font-size:18px;font-weight:700}
+#list button:hover{background:var(--hover);border-color:var(--red)}
+#list .hit{border-color:var(--red);text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:3px}
+#result{position:absolute;inset:8px 0 0;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:20px;text-align:center}
+#result .hanko{width:180px;height:180px;font-size:50px;animation:don .28s cubic-bezier(.2,1.5,.5,1) both}
+#result small{display:block}
+#why{font-size:clamp(25px,7.4vw,36px);font-weight:700;line-height:1.3;animation:in .2s .3s both}
+@keyframes don{from{scale:2.6;opacity:0}}
+@keyframes in{from{opacity:0;translate:0 8px}}
+</style>
+<section class="sheet" id="play" hidden>
+  <div class="bar"><div id="time"></div></div>
+  <small>応募者</small>
+  <h2 id="name"></h2>
+  <small>どれを理由に落とす？</small>
+  <div id="list"></div>
+  <p id="boss"></p>
+  <div id="result" role="status" hidden>
+    <div class="hanko">不採用</div>
+    <div><small id="from"></small><div id="why"></div></div>
+  </div>
+</section>
+
+<style>
+#wait{color:#fff;text-align:center;font-size:22px;font-weight:700;line-height:1.7}
+#wait span{display:block;animation:in .3s .7s both}
+#end{text-align:center}
+#end .hanko{margin:4px auto 20px;width:170px;height:170px;font-size:48px;animation:don .28s cubic-bezier(.2,1.5,.5,1) both}
+#end .lead{margin:0 0 12px;font-size:15px;color:var(--sub)}
+#end h2{font-size:clamp(26px,7.6vw,36px);line-height:1.25;margin:0 0 12px}
+#extra{margin:0 0 20px}
+#did{border-top:1px solid var(--line);padding-top:14px;text-align:left;font-size:15px}
+#did ul{list-style:none;margin:4px 0 0;padding:0}
+#did li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;padding:4px 0}
+#did b{color:var(--red)}
+.acts{display:grid;gap:10px;margin-top:20px}
+.acts div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{background:none;border:1.5px solid var(--line);border-radius:4px;display:grid;place-items:center;text-decoration:none;padding:8px;font-size:16px}
+footer{color:#fff;text-align:center;font-size:13px;padding:0 16px 14px}
+</style>
+<div id="wait" hidden>3人の選考が終わりました。<span>次は、あなたの合否です。</span></div>
+<section class="sheet" id="end" hidden>
+  <p class="lead">部長が決めた、あなたの合否</p>
+  <div class="hanko" id="mark"></div>
+  <h2 id="head"></h2>
+  <p id="extra"></p>
+  <div id="did">あなたの働きぶり<ul id="reasons"></ul></div>
+  <div class="acts">
+    <button class="main" id="again">もう一度働く</button>
+    <div><a class="btn" id="x" target="_blank" rel="noopener">Xに投稿</a><a class="btn" id="line" target="_blank" rel="noopener">LINEで送る</a></div>
+    <div><button class="btn" id="image">画像を送る・保存</button><button class="btn" id="copy">結果をコピー</button></div>
+  </div>
+</section>
+</main>
+<footer>登場する人物と会社は架空です。</footer>
+
+<script type="module">
+import {PEOPLE,TIMEOUT_REASON,ENDINGS,endingOf,encode} from "/game-data.js";
+const BOSS=['早く。あと300人います。','履歴書は読まなくていい。','終電まで、あと5分です。'];
+const LIMIT=5000,SHOW=1500;
+const $=i=>document.getElementById(i);
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+const show=id=>{for(const i of['start','play','wait','end'])$(i).hidden=i!==id};
+let team,n,t0,total,missed,reasons,busy,text,url,code,file;
+
+const begin=()=>{team=PEOPLE.map(a=>Math.floor(Math.random()*a.length));n=0;total=0;missed=0;reasons=[];show('play');next()};
+const next=()=>{
+  const [name,good]=PEOPLE[n][team[n]];
+  $('count').textContent=`${n+1} / 3人目`;
+  $('name').textContent=name;
+  $('boss').textContent=`部長「${BOSS[n]}」`;
+  $('result').hidden=true;
+  $('list').replaceChildren(...shuffle(good.map((v,w)=>[...v,w])).map(([g,why,w])=>{
+    const b=document.createElement('button');
+    b.textContent=g;b.onclick=()=>reject(g,why,w,b);return b;
+  }));
+  busy=false;t0=performance.now();requestAnimationFrame(tick);
+};
+const tick=()=>{
+  if(busy)return;
+  const left=1-(performance.now()-t0)/LIMIT;
+  $('time').style.transform=`scaleX(${Math.max(0,left)})`;
+  if(left<=0){missed++;reject('時間切れ。部長が代わりに',TIMEOUT_REASON,3)}else requestAnimationFrame(tick);
+};
+const reject=(g,why,w,b)=>{
+  if(busy)return;
+  busy=true;total+=Math.min(LIMIT,performance.now()-t0);reasons.push([PEOPLE[n][team[n]][0],why,w]);
+  b?.classList.add('hit');
+  setTimeout(()=>{
+    $('from').textContent=g;$('why').textContent=why;$('result').hidden=false;
+    setTimeout(()=>++n<3?next():finish(),SHOW);
+  },b?160:0);
+};
+const finish=()=>{
+  const time=Math.round(total/100),s=(time/10).toFixed(1),key=endingOf(missed,time);
+  const {mark,head}=ENDINGS[key];
+  const extra={
+    boss:'一度も働きませんでしたね。弊社の役員と、まったく同じです。',
+    late:'迷っている間に、私が「なんとなく」で落としておきました。',
+    fast:`${s}秒で3人。履歴書、読んでいませんね。弊社にぴったりです。入社日は今日、退社時刻は未定です。`,
+    slow:`${s}秒かけて長所をちゃんと読み、そのうえで全員落としましたね。`
+  }[key];
+  $('mark').textContent=mark;$('head').textContent=head;$('extra').textContent=extra;
+  $('reasons').replaceChildren(...reasons.map(([who,why])=>{
+    const l=document.createElement('li'),b=document.createElement('b');
+    l.textContent=who;b.textContent=why;l.append(b);return l;
+  }));
+  code=encode(reasons.map(([,,w],i)=>[team[i],w]),time);
+  url=`${location.origin}/r/${code}`;
+  text=`ブラック企業の人事として3人落としたら、私の合否は…\n\n【${mark}】${head}\n\n私が落とした理由\n${reasons.map(r=>'・'+r[1]).join('\n')}\n\n#お祈りメーカー`;
+  $('x').href='https://x.com/intent/post?text='+encodeURIComponent(`${text}\n${url}`);
+  $('line').href='https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(text);
+  file=null;$('image').textContent='画像を送る・保存';
+  // 押した瞬間に共有画面を出せるよう、画像を先に読んでおく
+  const mine=code;
+  fetch(`/i/${code}.png`).then(r=>r.ok?r.blob():null).then(b=>{if(b&&mine===code)file=new File([b],'oinori-maker.png',{type:'image/png'})}).catch(()=>{});
+  $('copy').textContent='結果をコピー';
+  $('count').textContent='選考終了';
+  show('wait');
+  setTimeout(()=>{show('end');scrollTo(0,0)},2200);
+};
+let auto;
+$('go').onclick=()=>{
+  $('go').hidden=true;$('first').hidden=$('order').hidden=false;
+  $('lead').innerHTML='理由：<br>愛が重い';
+  auto=setTimeout(begin,3200);
+};
+$('order').onclick=()=>{clearTimeout(auto);begin()};
+$('again').onclick=begin;
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(`${text}\n${url}`);$('copy').textContent='コピーしました'}
+  catch{$('copy').textContent='コピーできませんでした'}
+};
+$('image').onclick=async()=>{
+  if(file&&navigator.canShare?.({files:[file]})&&matchMedia('(pointer:coarse)').matches){
+    try{await navigator.share({files:[file],text:`${text}\n${url}`})}catch{}
+    return;
+  }
+  const a=document.createElement('a');
+  a.href=`/i/${code}.png`;a.download='oinori-maker.png';a.click();
+};
+</script>
+</body>
+</html>

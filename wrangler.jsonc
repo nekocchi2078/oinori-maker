@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Cloudflareの管理画面のWorker名と必ず同じにする
+  "name": "oinori-maker",
+  "compatibility_date": "2026-12-01",
+  // 公開先は oinori-maker.com だけ。workers.dev のURLは出さない
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "oinori-maker.com", "custom_domain": true }],
+  // public/ のファイルはそのまま配信し、/r/ と /i/ の結果ページと画像だけ main で作る
+  "main": "src/worker.js",
+  "assets": { "directory": "./public" }
+}
